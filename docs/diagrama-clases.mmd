@@ -7,7 +7,6 @@ classDiagram
         -String nombre
         -String hashNombre
         -String contenidoCifrado
-        -long ultimoId$
         +Secreto(String nombre, String contenidoCifrado)
         +Secreto(String id, String nombre, String hashNombre, String contenidoCifrado)
         +getId() String «final»
@@ -18,8 +17,6 @@ classDiagram
         +setHashNombre(String) void «final»
         +setContenidoCifrado(String) void «final»
         +calcularHashNombre(String nombre)$ String
-        -generarId()$ String
-        -siguienteNumero()$ long
         +mostrarDetalle(String contenidoPlano)* void
     }
 
@@ -79,7 +76,6 @@ classDiagram
         +cifrar(String textoPlano) String
         +descifrarContenido(Secreto secreto) String
         +cambiarNombre(Secreto secreto, String nombre) void
-        +cambiarContenido(Secreto secreto, String textoPlano) void
         +crear(Secreto secreto) void
         +leer(String id) Secreto
         +listar() Secreto[]
@@ -93,19 +89,15 @@ classDiagram
     }
 
     class Main {
-        -int INTENTOS_MAXIMOS$
+        -Scanner scanner$
+        -GestorBoveda gestor$
         +main(String[] args)$ void
-        -iniciarSesion(GestorBoveda, Scanner)$ boolean
-        -crearBoveda(GestorBoveda, Scanner)$ boolean
-        -crearSecreto(GestorBoveda, Scanner)$ void
-        -verPorId(GestorBoveda, Scanner)$ void
-        -modificarSecreto(GestorBoveda, Scanner)$ void
-        -eliminarSecreto(GestorBoveda, Scanner)$ void
-        -buscarPorNombre(GestorBoveda, Scanner)$ void
-        -buscarPorTipo(GestorBoveda, Scanner)$ void
-        -cambiarClaveMaestra(GestorBoveda, Scanner)$ void
-        -mostrarMenu()$ void
-        -leerOpcion(Scanner)$ int
+        -crearSecreto()$ void
+        -verSecreto()$ void
+        -modificarSecreto()$ void
+        -pedirTipo()$ Tipo
+        -pedir(String mensaje)$ String
+        -imprimir(Secreto[] secretos)$ void
     }
 
     Secreto <|-- Credencial
@@ -116,5 +108,5 @@ classDiagram
     GestorBoveda ..> Secreto : guarda y lee
     GestorBoveda ..> Hasheador : usa
     Secreto ..> Hasheador : usa
-    Main ..> GestorBoveda : usa
+    Main --> GestorBoveda : gestor
     Main ..> CifradorXor : crea

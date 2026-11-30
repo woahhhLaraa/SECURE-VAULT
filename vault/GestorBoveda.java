@@ -76,10 +76,6 @@ public class GestorBoveda {
         secreto.setHashNombre(Secreto.calcularHashNombre(nombre));
     }
 
-    public void cambiarContenido(Secreto secreto, String textoPlano) {
-        secreto.setContenidoCifrado(cifrar(textoPlano));
-    }
-
     // ----- CRUD: un archivo S-<timestamp>.txt por secreto, con lineas clave=valor -----
 
     public void crear(Secreto secreto) throws IOException {
