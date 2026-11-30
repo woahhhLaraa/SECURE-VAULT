@@ -10,7 +10,18 @@ public abstract class Secreto {
     private String hashNombre;
     private String contenidoCifrado;
 
-    // Constructor: lo usan las clases hijas con super([parametros extras])
+    // Ultimo id entregado. static = es compartido por TODOS los secretos, no uno por objeto
+    private static long ultimoId = 0;
+
+    // Constructor para un secreto NUEVO: el usuario solo da nombre y contenido.
+    // El id y el hashNombre se calculan aqui, no se le piden al usuario.
+    public Secreto(String nombre, String contenidoCifrado) {
+        // this(...) llama al otro constructor (sobrecarga de constructores)
+        this(generarId(), nombre, calcularHashNombre(nombre), contenidoCifrado);
+    }
+
+    // Constructor para RECONSTRUIR un secreto que ya existe en disco (id y hash ya vienen del archivo)
+    // Lo usan las clases hijas con super([parametros extras])
     public Secreto(String id, String nombre, String hashNombre, String contenidoCifrado) {
         // si id es null o esta vacio, lanzamos una excepcion IllegalArgumentException
         if (id == null || id.isBlank()) {
@@ -27,19 +38,19 @@ public abstract class Secreto {
     }
 
     // Getters o "obtenedores": permiten leer los atributos private desde afuera de la clasex
-    public String getId() {
+    public final String getId() {
         return id;
     }
 
-    public String getNombre() {
+    public final String getNombre() {
         return nombre;
     }
 
-    public String getHashNombre() {
+    public final String getHashNombre() {
         return hashNombre;
     }
 
-    public String getContenidoCifrado() {
+    public final String getContenidoCifrado() {
         return contenidoCifrado;
     }
 
@@ -66,6 +77,31 @@ public abstract class Secreto {
             throw new IllegalArgumentException("El contenido cifrado no puede estar vacio");
         }
         this.contenidoCifrado = contenidoCifrado;
+    }
+
+    // Id incremental con formato S-<timestamp> (lo pide el PDF).
+    // Si dos secretos se crean en el mismo milisegundo, el segundo toma el siguiente numero.
+    // Entre ejecuciones tambien crece, porque el reloj siempre avanza.
+    private static long siguienteNumero() {
+        long ahora = System.currentTimeMillis();
+        if (ahora <= ultimoId) {
+            ahora = ultimoId + 1;
+        }
+        ultimoId = ahora;
+        return ahora;
+    }
+
+    private static String generarId() {
+        return "S-" + siguienteNumero();
+    }
+
+    // SHA-256 del nombre. Se normaliza para que "Gmail " y "gmail" den el mismo hash.
+    // Es public porque buscar(String nombre) en GestorBoveda debe calcularlo IGUAL.
+    public static String calcularHashNombre(String nombre) {
+        if (nombre == null || nombre.isBlank()) {
+            throw new IllegalArgumentException("El nombre no puede estar vacio");
+        }
+        return Hasheador.hasheador(nombre.trim().toLowerCase());
     }
 
     // Metodo abstracto: no tiene cuerpo aqui.

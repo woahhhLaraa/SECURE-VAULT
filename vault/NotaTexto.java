@@ -6,7 +6,14 @@ public class NotaTexto extends Secreto {
 
     private String categoria;
 
-    // Constructor: lo usan las clases hijas con super([parametros extras])
+    // Constructor para una nota NUEVA (el que usa solicitarInformacionNotaTexto).
+    // El id y el hashNombre los calcula Secreto.
+    public NotaTexto(String nombre, String categoria, String contenidoCifrado) {
+        super(nombre, contenidoCifrado);
+        setCategoria(categoria);
+    }
+
+    // Constructor para RECONSTRUIR una nota leida del archivo
     public NotaTexto(String id, String nombre, String hashNombre, String contenidoCifrado,
                      String categoria) {
                         
@@ -15,11 +22,11 @@ public class NotaTexto extends Secreto {
         setCategoria(categoria);
     }
 
-    public String getCategoria() {
+    public final String getCategoria() {
         return categoria;
     }
 
-    public void setCategoria(String categoria) {
+    public final void setCategoria(String categoria) {
         if (categoria == null || categoria.isBlank()) {
             throw new IllegalArgumentException("La categoria no puede estar vacia");
         }
