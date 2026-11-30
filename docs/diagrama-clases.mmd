@@ -7,24 +7,40 @@ classDiagram
         -String nombre
         -String hashNombre
         -String contenidoCifrado
-        +getId() String
-        +getNombre() String
-        +getHashNombre() String
-        +getContenidoCifrado() String
-        +setNombre(String) void  «final»
-        +setHashNombre(String) void  «final»
-        +setContenidoCifrado(String) void  «final»
+        -long ultimoId$
+        +Secreto(String nombre, String contenidoCifrado)
+        +Secreto(String id, String nombre, String hashNombre, String contenidoCifrado)
+        +getId() String «final»
+        +getNombre() String «final»
+        +getHashNombre() String «final»
+        +getContenidoCifrado() String «final»
+        +setNombre(String) void «final»
+        +setHashNombre(String) void «final»
+        +setContenidoCifrado(String) void «final»
+        +calcularHashNombre(String nombre)$ String
+        -generarId()$ String
+        -siguienteNumero()$ long
         +mostrarDetalle(String contenidoPlano)* void
     }
 
     class Credencial {
         -String usuario
         -String servicio
+        +Credencial(String nombre, String usuario, String servicio, String contenidoCifrado)
+        +Credencial(String id, String nombre, String hashNombre, String contenidoCifrado, String usuario, String servicio)
+        +getUsuario() String «final»
+        +getServicio() String «final»
+        +setUsuario(String) void «final»
+        +setServicio(String) void «final»
         +mostrarDetalle(String contenidoPlano) void
     }
 
     class NotaTexto {
         -String categoria
+        +NotaTexto(String nombre, String categoria, String contenidoCifrado)
+        +NotaTexto(String id, String nombre, String hashNombre, String contenidoCifrado, String categoria)
+        +getCategoria() String «final»
+        +setCategoria(String) void «final»
         +mostrarDetalle(String contenidoPlano) void
     }
 
@@ -37,11 +53,10 @@ classDiagram
     class CifradorXor {
         +cifrar(String textoPlano, String claveMaestra) String
         +descifrar(String textoCifradoBase64, String claveMaestra) String
+        -xor(byte[] datos, String claveMaestra) byte[]
     }
 
     class Hasheador {
-        <<utilidad>>
-        -Hasheador()
         +hasheador(String palabraClave)$ String
     }
 
@@ -52,28 +67,56 @@ classDiagram
     }
 
     class GestorBoveda {
+        -Path carpetaDatos
+        -Path carpetaSecretos
+        -Path archivoMaestro
         -Cifrable cifrador
-        +crearBoveda(String clave) void
-        +login(String clave) boolean
-        +cambiarClave(String nueva) void
-        +crear(Secreto s, String contenidoPlano) void
+        -String claveMaestra
+        +GestorBoveda(Cifrable cifrador)
+        +existeBoveda() boolean
+        +crearBoveda(String claveMaestra) void
+        +login(String claveIngresada) boolean
+        +cambiarClaveMaestra(String claveActual, String claveNueva) void
+        +cifrar(String textoPlano) String
+        +descifrarContenido(Secreto secreto) String
+        +cambiarNombre(Secreto secreto, String nombre) void
+        +cambiarContenido(Secreto secreto, String textoPlano) void
+        +crear(Secreto secreto) void
         +leer(String id) Secreto
-        +modificar(String id, ...) void
-        +eliminar(String id) void
-        +listar() List~Secreto~
-        +buscar(String nombre) List~Secreto~
-        +buscar(Tipo tipo) List~Secreto~
+        +listar() Secreto[]
+        +modificar(Secreto secreto) void
+        +eliminar(String id) boolean
+        +buscar(String nombre) Secreto[]
+        +buscar(Tipo tipo) Secreto[]
+        -validarClave(String clave) void
+        -archivoDe(String id) Path
+        -tipoDe(Secreto secreto) Tipo
+        -guardar(Secreto secreto) void
     }
 
     class Main {
+        -int INTENTOS_MAXIMOS$
         +main(String[] args)$ void
+        -iniciarSesion(GestorBoveda, Scanner)$ boolean
+        -crearBoveda(GestorBoveda, Scanner)$ boolean
+        -crearSecreto(GestorBoveda, Scanner)$ void
+        -verPorId(GestorBoveda, Scanner)$ void
+        -modificarSecreto(GestorBoveda, Scanner)$ void
+        -eliminarSecreto(GestorBoveda, Scanner)$ void
+        -buscarPorNombre(GestorBoveda, Scanner)$ void
+        -buscarPorTipo(GestorBoveda, Scanner)$ void
+        -cambiarClaveMaestra(GestorBoveda, Scanner)$ void
+        -mostrarMenu()$ void
+        -leerOpcion(Scanner)$ int
     }
 
     Secreto <|-- Credencial
     Secreto <|-- NotaTexto
     Cifrable <|.. CifradorXor
-    GestorBoveda --> Cifrable : usa
+    GestorBoveda o-- Cifrable : cifrador
+    GestorBoveda +-- Tipo : enum interno
+    GestorBoveda ..> Secreto : guarda y lee
     GestorBoveda ..> Hasheador : usa
-    GestorBoveda --> Secreto : administra
-    GestorBoveda *-- Tipo : define
-    Main --> GestorBoveda : usa
+    Secreto ..> Hasheador : usa
+    Main ..> GestorBoveda : usa
+    Main ..> CifradorXor : crea
