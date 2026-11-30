@@ -67,15 +67,14 @@ classDiagram
     }
 
     class GestorBoveda {
-        -Path carpetaDatos
         -Path carpetaSecretos
         -Path archivoMaestro
         -Cifrable cifrador
         -String claveMaestra
         +GestorBoveda(Cifrable cifrador)
         +existeBoveda() boolean
-        +crearBoveda(String claveMaestra) void
-        +login(String claveIngresada) boolean
+        +crearBoveda(String clave) void
+        +login(String clave) boolean
         +cambiarClaveMaestra(String claveActual, String claveNueva) void
         +cifrar(String textoPlano) String
         +descifrarContenido(Secreto secreto) String
@@ -88,7 +87,6 @@ classDiagram
         +eliminar(String id) boolean
         +buscar(String nombre) Secreto[]
         +buscar(Tipo tipo) Secreto[]
-        -validarClave(String clave) void
         -archivoDe(String id) Path
         -tipoDe(Secreto secreto) Tipo
         -guardar(Secreto secreto) void
