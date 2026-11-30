@@ -8,7 +8,15 @@ public class Credencial extends Secreto {
     private String usuario;
     private String servicio;
 
-    // Constructor: lo usan las clases hijas con super([parametros extras])
+    // Constructor para una credencial NUEVA (el que usa Main).
+    // El id y el hashNombre los calcula Secreto.
+    public Credencial(String nombre, String usuario, String servicio, String contenidoCifrado) {
+        super(nombre, contenidoCifrado);
+        setUsuario(usuario);
+        setServicio(servicio);
+    }
+
+    // Constructor para RECONSTRUIR una credencial leida del archivo
     public Credencial(String id, String nombre, String hashNombre, String contenidoCifrado,
                       String usuario, String servicio) {
         // super sirve para llamar al constructor de la clase padre (Secreto) y pasarle los parametros que necesita
@@ -19,23 +27,23 @@ public class Credencial extends Secreto {
     }
 
     // Getters o "obtenedores": permiten leer los atributos private desde afuera de la clases
-    public String getUsuario() {
+    public final String getUsuario() {
         return usuario;
     }
 
-    public String getServicio() {
+    public final String getServicio() {
         return servicio;
     }
 
     // Setters O "asignadores": permiten cambiar los atributos private desde afuera de la clase)
-    public void setUsuario(String usuario) {
+    public final void setUsuario(String usuario) {
         if (usuario == null || usuario.isBlank()) {
             throw new IllegalArgumentException("El usuario no puede estar vacio");
         }
         this.usuario = usuario;
     }
 
-    public void setServicio(String servicio) {
+    public final void setServicio(String servicio) {
         if (servicio == null || servicio.isBlank()) {
             throw new IllegalArgumentException("El servicio no puede estar vacio");
         }
