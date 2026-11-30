@@ -34,7 +34,7 @@ public abstract class Secreto {
         setContenidoCifrado(contenidoCifrado);
     }
 
-    // Getters o "obtenedores": permiten leer los atributos private desde afuera de la clasex
+    // Getters o "obtenedores": permiten leer los atributos private desde afuera de la clase
     public final String getId() {
         return id;
     }

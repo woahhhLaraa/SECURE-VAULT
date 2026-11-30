@@ -54,7 +54,7 @@ classDiagram
     }
 
     class Hasheador {
-        +hasheador(String palabraClave)$ String
+        +hasheador(String texto)$ String
     }
 
     class Tipo {
@@ -78,13 +78,13 @@ classDiagram
         +cambiarNombre(Secreto secreto, String nombre) void
         +crear(Secreto secreto) void
         +leer(String id) Secreto
-        +listar() Secreto[]
+        +listar() List~Secreto~
         +modificar(Secreto secreto) void
         +eliminar(String id) boolean
-        +buscar(String nombre) Secreto[]
-        +buscar(Tipo tipo) Secreto[]
+        +buscar(String nombre) List~Secreto~
+        +buscar(Tipo tipo) List~Secreto~
         -archivoDe(String id) Path
-        -tipoDe(Secreto secreto) Tipo
+        +tipoDe(Secreto secreto) Tipo
         -guardar(Secreto secreto) void
     }
 
@@ -92,12 +92,17 @@ classDiagram
         -Scanner scanner$
         -GestorBoveda gestor$
         +main(String[] args)$ void
+        -iniciarSesion()$ void
+        -crearBoveda()$ void
+        -mostrarMenu()$ void
         -crearSecreto()$ void
         -verSecreto()$ void
         -modificarSecreto()$ void
+        -eliminarSecreto()$ void
+        -cambiarClaveMaestra()$ void
         -pedirTipo()$ Tipo
         -pedir(String mensaje)$ String
-        -imprimir(Secreto[] secretos)$ void
+        -imprimir(List~Secreto~ secretos)$ void
     }
 
     Secreto <|-- Credencial

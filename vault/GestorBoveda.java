@@ -2,6 +2,7 @@ package vault;
 
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
+import java.nio.file.DirectoryStream;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
@@ -41,11 +42,13 @@ public class GestorBoveda {
     }
 
     public boolean login(String clave) throws IOException {
-        boolean correcta = Hasheador.hasheador(clave).equals(Files.readString(archivoMaestro).trim());
-        if (correcta) {
+        String hashGuardado = Files.readString(archivoMaestro).trim();
+        String hashIngresado = Hasheador.hasheador(clave);
+        if (hashGuardado.equals(hashIngresado)) {
             claveMaestra = clave;
+            return true;
         }
-        return correcta;
+        return false;
     }
 
     // Recifrado: cada secreto se descifra con la clave vieja y se cifra con la nueva
@@ -95,33 +98,42 @@ public class GestorBoveda {
         if (!Files.exists(archivo)) {
             throw new IllegalArgumentException("No existe un secreto con ID " + id);
         }
+
+        // Guardamos cada linea clave=valor en un mapa
         Map<String, String> datos = new HashMap<>();
         for (String linea : Files.readAllLines(archivo, StandardCharsets.UTF_8)) {
             int igual = linea.indexOf('=');   // el primer '=', porque el Base64 puede terminar en '='
-            datos.put(linea.substring(0, igual), linea.substring(igual + 1));
+            String clave = linea.substring(0, igual);
+            String valor = linea.substring(igual + 1);
+            datos.put(clave, valor);
         }
+
+        String nombre = datos.get("nombre");
+        String hashNombre = datos.get("hashNombre");
+        String contenido = datos.get("contenidoCifrado");
+
         if (datos.get("tipo").equals("CREDENCIAL")) {
-            return new Credencial(id, datos.get("nombre"), datos.get("hashNombre"),
-                    datos.get("contenidoCifrado"), datos.get("usuario"), datos.get("servicio"));
+            return new Credencial(id, nombre, hashNombre, contenido, datos.get("usuario"), datos.get("servicio"));
+        } else {
+            return new NotaTexto(id, nombre, hashNombre, contenido, datos.get("categoria"));
         }
-        return new NotaTexto(id, datos.get("nombre"), datos.get("hashNombre"),
-                datos.get("contenidoCifrado"), datos.get("categoria"));
     }
 
-    public Secreto[] listar() throws IOException {
+    public List<Secreto> listar() throws IOException {
         List<Secreto> secretos = new ArrayList<>();
-        try (var archivos = Files.list(carpetaSecretos)) {
-            for (Path archivo : archivos.sorted().toList()) {
-                secretos.add(leer(archivo.getFileName().toString().replace(".txt", "")));
+        try (DirectoryStream<Path> archivos = Files.newDirectoryStream(carpetaSecretos)) {
+            for (Path archivo : archivos) {
+                String id = archivo.getFileName().toString().replace(".txt", "");
+                secretos.add(leer(id));
             }
         }
-        return secretos.toArray(new Secreto[0]);
+        return secretos;
     }
 
-    // ----- Busquedas (sobrecarga) -----
+    // ----- Busquedas (sobrecarga: mismo nombre, distinto parametro) -----
 
     // Compara hashes: no descifra nada
-    public Secreto[] buscar(String nombre) throws IOException {
+    public List<Secreto> buscar(String nombre) throws IOException {
         String hashBuscado = Secreto.calcularHashNombre(nombre);
         List<Secreto> encontrados = new ArrayList<>();
         for (Secreto secreto : listar()) {
@@ -129,17 +141,17 @@ public class GestorBoveda {
                 encontrados.add(secreto);
             }
         }
-        return encontrados.toArray(new Secreto[0]);
+        return encontrados;
     }
 
-    public Secreto[] buscar(Tipo tipo) throws IOException {
+    public List<Secreto> buscar(Tipo tipo) throws IOException {
         List<Secreto> encontrados = new ArrayList<>();
         for (Secreto secreto : listar()) {
             if (tipoDe(secreto) == tipo) {
                 encontrados.add(secreto);
             }
         }
-        return encontrados.toArray(new Secreto[0]);
+        return encontrados;
     }
 
     // ----- Auxiliares -----
@@ -148,8 +160,12 @@ public class GestorBoveda {
         return carpetaSecretos.resolve(id + ".txt");
     }
 
-    private Tipo tipoDe(Secreto secreto) {
-        return secreto instanceof Credencial ? Tipo.CREDENCIAL : Tipo.NOTA;
+    public Tipo tipoDe(Secreto secreto) {
+        if (secreto instanceof Credencial) {
+            return Tipo.CREDENCIAL;
+        } else {
+            return Tipo.NOTA;
+        }
     }
 
     private void guardar(Secreto secreto) throws IOException {
@@ -159,12 +175,16 @@ public class GestorBoveda {
         lineas.add("nombre=" + secreto.getNombre());
         lineas.add("hashNombre=" + secreto.getHashNombre());
         lineas.add("contenidoCifrado=" + secreto.getContenidoCifrado());
-        if (secreto instanceof Credencial credencial) {
+
+        if (secreto instanceof Credencial) {
+            Credencial credencial = (Credencial) secreto;
             lineas.add("usuario=" + credencial.getUsuario());
             lineas.add("servicio=" + credencial.getServicio());
-        } else if (secreto instanceof NotaTexto nota) {
+        } else {
+            NotaTexto nota = (NotaTexto) secreto;
             lineas.add("categoria=" + nota.getCategoria());
         }
+
         Files.write(archivoDe(secreto.getId()), lineas, StandardCharsets.UTF_8);
     }
 }
