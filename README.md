@@ -9,6 +9,7 @@ Proyecto final de Lenguajes y Paradigmas de Programación.
 - Guarda dos tipos de secretos: **credenciales** (nombre, servicio, usuario y contraseña) y **notas** (nombre, categoría y texto).
 - Menú con 9 opciones: crear, listar, ver por ID, modificar, eliminar, buscar por nombre, buscar por tipo, cambiar la clave maestra y salir.
 - Al cambiar la clave maestra, todos los secretos se vuelven a cifrar con la clave nueva.
+- Al modificar un secreto, cualquier campo que dejes vacío (solo Enter) se queda como estaba. El nombre, el usuario, el servicio y la categoría muestran su valor actual entre corchetes; la contraseña y el texto de la nota no se muestran.
 
 ## Cómo correrlo
 
@@ -162,6 +163,8 @@ classDiagram
         -crearSecreto()$ void
         -verSecreto()$ void
         -modificarSecreto()$ void
+        -modificarCredencial(Credencial credencial)$ void
+        -modificarNota(NotaTexto nota)$ void
         -eliminarSecreto()$ void
         -cambiarClaveMaestra()$ void
         -pedirTipo()$ Tipo
