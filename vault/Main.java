@@ -21,14 +21,13 @@ public class Main {
             crearBoveda();
         }
 
-        // Mientras la opcion sea diferente de 9 el menu se repite.
-        // La opcion se lee como texto: si escriben letras no truena como con nextInt()
+
         String opcion = "";
         while (!opcion.equals("9")) {
             mostrarMenu();
             opcion = scanner.nextLine().trim();
 
-            // try/catch: si algo falla se muestra el error y el menu sigue (no se cae)
+        
             try {
                 switch (opcion) {
                     case "1":
@@ -131,7 +130,7 @@ public class Main {
         System.out.println("Secreto guardado con ID " + secreto.getId());
     }
 
-    // Aqui se ve el polimorfismo: cada tipo imprime su propio mostrarDetalle
+    // polimorfismo
     private static void verSecreto() throws IOException {
         Secreto secreto = gestor.leer(pedir("ID: "));
         String contenido = gestor.descifrarContenido(secreto);
@@ -216,13 +215,13 @@ public class Main {
         }
     }
 
-    // Los campos vacios los rechazan los setters con IllegalArgumentException
+    
     private static String pedir(String mensaje) {
         System.out.print(mensaje);
         return scanner.nextLine().trim();
     }
 
-    // Una linea por secreto, sin descifrar nada
+    
     private static void imprimir(List<Secreto> secretos) {
         if (secretos.isEmpty()) {
             System.out.println("Sin resultados.");

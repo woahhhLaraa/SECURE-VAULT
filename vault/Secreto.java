@@ -1,6 +1,6 @@
 package vault;
 
-// Clase abstracta: es el "molde" general de cualquier secreto.
+// "molde" general de cualquier secreto.
 // No se puede hacer new Secreto(), solo new Credencial() o new NotaTexto().
 public abstract class Secreto {
 

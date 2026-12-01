@@ -27,7 +27,7 @@ public class GestorBoveda {
         Files.createDirectories(carpetaSecretos);
     }
 
-    // ----- Clave maestra -----
+    //  Clave maestra 
 
     public boolean existeBoveda() {
         return Files.exists(archivoMaestro);
@@ -51,7 +51,6 @@ public class GestorBoveda {
         return false;
     }
 
-    // Recifrado: cada secreto se descifra con la clave vieja y se cifra con la nueva
     public void cambiarClaveMaestra(String claveActual, String claveNueva) throws IOException {
         if (!login(claveActual)) {
             throw new IllegalArgumentException("La clave actual es incorrecta");
