@@ -141,21 +141,52 @@ public class Main {
     // Se piden de nuevo todos los campos y se reescribe el mismo archivo
     private static void modificarSecreto() throws IOException {
         Secreto secreto = gestor.leer(pedir("ID a modificar: "));
-        gestor.cambiarNombre(secreto, pedir("Nuevo nombre: "));
+        System.out.println("Deja Vacio [presionando Enter], ¡LO QUE NO QUIERAS CAMBIAR!");
+
+        String nombre = pedir("Nuevo nombre [" + secreto.getNombre() + "]: ");
+        if (!nombre.isEmpty()) {
+            gestor.cambiarNombre(secreto, nombre);
+        }
 
         if (secreto instanceof Credencial) {
-            Credencial credencial = (Credencial) secreto;
-            credencial.setUsuario(pedir("Nuevo usuario: "));
-            credencial.setServicio(pedir("Nuevo servicio: "));
-            credencial.setContenidoCifrado(gestor.cifrar(pedir("Nueva contrasena: ")));
+            modificarCredencial((Credencial) secreto);
         } else {
-            NotaTexto nota = (NotaTexto) secreto;
-            nota.setCategoria(pedir("Nueva categoria: "));
-            nota.setContenidoCifrado(gestor.cifrar(pedir("Nuevo texto de la nota: ")));
+            modificarNota((NotaTexto) secreto);
         }
 
         gestor.modificar(secreto);
         System.out.println("Secreto actualizado.");
+    }
+
+    // Campos propios de una credencial
+    private static void modificarCredencial(Credencial credencial) {
+        String usuario = pedir("Nuevo usuario [" + credencial.getUsuario() + "]: ");
+        if (!usuario.isEmpty()) {
+            credencial.setUsuario(usuario);
+        }
+
+        String servicio = pedir("Nuevo servicio [" + credencial.getServicio() + "]: ");
+        if (!servicio.isEmpty()) {
+            credencial.setServicio(servicio);
+        }
+
+        String contrasena = pedir("Nueva contrasena: ");
+        if (!contrasena.isEmpty()) {
+            credencial.setContenidoCifrado(gestor.cifrar(contrasena));
+        }
+    }
+
+    // Campos propios de una nota
+    private static void modificarNota(NotaTexto nota) {
+        String categoria = pedir("Nueva categoria [" + nota.getCategoria() + "]: ");
+        if (!categoria.isEmpty()) {
+            nota.setCategoria(categoria);
+        }
+
+        String texto = pedir("Nuevo texto de la nota: ");
+        if (!texto.isEmpty()) {
+            nota.setContenidoCifrado(gestor.cifrar(texto));
+        }
     }
 
     private static void eliminarSecreto() throws IOException {
